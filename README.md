@@ -53,7 +53,9 @@ Trois processus tournent en parallèle :
 **a) L'agent (écoute les nouvelles sessions) :**
 ```bash
 uv run agent.py dev
-# ou : python agent.py dev
+# ou : python agent.py dev : 
+# bash
+python agent.py dev
 ```
 Tu dois voir `registered worker` dans le terminal.
 
