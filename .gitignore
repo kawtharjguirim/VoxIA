@@ -1,0 +1,21 @@
+# Secrets — NE JAMAIS committer
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Systeme
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

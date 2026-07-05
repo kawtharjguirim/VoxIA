@@ -1,0 +1,9 @@
+[project]
+name = "voice-ai-search-agent"
+version = "1.0.0"
+description = "Agent vocal LiveKit pour Voice AI Search"
+requires-python = ">=3.9"
+dependencies = [
+    "livekit-agents[silero,turn-detector]~=1.4",
+    "python-dotenv",
+]

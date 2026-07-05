@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voice AI Search — LiveKit Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0A0118;
+    --bg-card: rgba(21, 10, 36, 0.55);
+    --violet: #7B2FF7;
+    --magenta: #FF2E9A;
+    --cyan: #00E5FF;
+    --amber: #FFB020;
+    --text: #F5F2FF;
+    --muted: #9C8FC0;
+    --glass-border: rgba(255, 255, 255, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: "Sora", sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Fond aurore animé ---------- */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--bg-deep);
+  }
+  .aurora span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    mix-blend-mode: screen;
+    opacity: 0.55;
+    will-change: transform;
+  }
+  .aurora .b1 {
+    width: 46vw; height: 46vw;
+    background: radial-gradient(circle, var(--violet), transparent 70%);
+    top: -10%; left: -10%;
+    animation: drift1 26s ease-in-out infinite;
+  }
+  .aurora .b2 {
+    width: 40vw; height: 40vw;
+    background: radial-gradient(circle, var(--magenta), transparent 70%);
+    top: 30%; right: -15%;
+    animation: drift2 32s ease-in-out infinite;
+  }
+  .aurora .b3 {
+    width: 38vw; height: 38vw;
+    background: radial-gradient(circle, var(--cyan), transparent 70%);
+    bottom: -15%; left: 15%;
+    animation: drift3 28s ease-in-out infinite;
+  }
+  .aurora .b4 {
+    width: 26vw; height: 26vw;
+    background: radial-gradient(circle, var(--amber), transparent 70%);
+    bottom: 10%; right: 20%;
+    opacity: 0.35;
+    animation: drift1 22s ease-in-out infinite reverse;
+  }
+
+  @keyframes drift1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(6vw, 8vh) scale(1.15); }
+  }
+  @keyframes drift2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-8vw, 6vh) scale(1.1); }
+  }
+  @keyframes drift3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(5vw, -6vh) scale(1.2); }
+  }
+
+  /* ---------- Layout ---------- */
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px 20px 48px;
+  }
+
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .eyebrow strong {
+    background: linear-gradient(90deg, var(--magenta), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  h1 {
+    font-family: "Unbounded", sans-serif;
+    font-weight: 800;
+    font-size: clamp(30px, 5vw, 44px);
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+    background: linear-gradient(100deg, #ffffff 10%, var(--cyan) 45%, var(--magenta) 75%, var(--amber) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-align: center;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 44px;
+    text-align: center;
+    max-width: 420px;
+  }
+
+  /* ---------- L'orbe (signature) ---------- */
+  .orb-wrap {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orb-glow {
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--violet), var(--magenta), var(--cyan), var(--amber), var(--violet));
+    filter: blur(28px);
+    opacity: 0.55;
+    animation: spin 8s linear infinite;
+    transition: opacity 0.3s;
+  }
+
+  .orb-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 90deg, var(--violet), var(--magenta), var(--cyan), var(--amber), var(--violet));
+    animation: spin 6s linear infinite;
+    padding: 4px;
+  }
+  .orb-ring::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--bg-deep);
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  #micBtn {
+    position: relative;
+    z-index: 2;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.18), transparent 60%),
+                linear-gradient(160deg, #1b0f34, #0e0620);
+    box-shadow: inset 0 0 0 1px var(--glass-border), 0 20px 40px -10px rgba(123, 47, 247, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: var(--text);
+    transition: transform 0.15s ease;
+  }
+  #micBtn:hover { transform: scale(1.04); }
+  #micBtn:active { transform: scale(0.96); }
+  #micBtn:disabled { opacity: 0.6; cursor: default; }
+
+  /* Etat repos : respiration douce */
+  .orb-wrap:not(.listening) .orb-glow { animation-duration: 14s; opacity: 0.35; }
+  .orb-wrap:not(.listening) #micBtn { animation: breathe 4s ease-in-out infinite; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.035); }
+  }
+
+  /* Etat écoute : pulsations vives */
+  .orb-wrap.listening .orb-glow {
+    animation-duration: 3s;
+    opacity: 0.85;
+  }
+  .orb-wrap.listening .orb-ring { animation-duration: 2.2s; }
+  .orb-wrap.listening #micBtn {
+    box-shadow: inset 0 0 0 1px var(--glass-border), 0 0 50px 6px rgba(255, 46, 154, 0.55);
+  }
+  .pulse-ring {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 1px solid var(--cyan);
+    opacity: 0;
+  }
+  .orb-wrap.listening .pulse-ring {
+    animation: pulseOut 2s ease-out infinite;
+  }
+  .orb-wrap.listening .pulse-ring:nth-child(2) { animation-delay: 0.65s; border-color: var(--magenta); }
+  .orb-wrap.listening .pulse-ring:nth-child(3) { animation-delay: 1.3s; border-color: var(--amber); }
+  @keyframes pulseOut {
+    0% { transform: scale(0.85); opacity: 0.7; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+
+  /* ---------- Statut ---------- */
+  .status {
+    font-size: 13.5px;
+    color: var(--muted);
+    text-align: center;
+    min-height: 18px;
+    margin-bottom: 4px;
+  }
+  .status.active {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .hint-small {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 320px;
+    margin-bottom: 36px;
+  }
+
+  /* ---------- Console / transcript ---------- */
+  .console {
+    width: 100%;
+    max-width: 580px;
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 20px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5);
+  }
+
+  .transcript {
+    max-height: 360px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+  }
+  .transcript::-webkit-scrollbar { width: 6px; }
+  .transcript::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+
+  .empty-transcript {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    padding: 24px 0;
+  }
+
+  .line {
+    display: flex;
+    animation: riseIn 0.28s ease-out;
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .line.user { justify-content: flex-end; }
+  .line.agent { justify-content: flex-start; }
+
+  .bubble {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .line.user .bubble {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+    color: var(--text);
+    border-bottom-right-radius: 5px;
+  }
+  .line.agent .bubble {
+    background: linear-gradient(135deg, var(--violet), var(--magenta));
+    color: #fff;
+    border-bottom-left-radius: 5px;
+  }
+  .line.interim .bubble { opacity: 0.6; }
+
+  .who {
+    display: block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 3px;
+  }
+
+  .hint {
+    margin-top: 26px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 440px;
+    line-height: 1.6;
+  }
+  .hint code {
+    color: var(--cyan);
+    font-family: "JetBrains Mono", monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora">
+  <span class="b1"></span>
+  <span class="b2"></span>
+  <span class="b3"></span>
+  <span class="b4"></span>
+</div>
+
+<div class="page">
+
+  <h1>Voice AI Search</h1>
+  <div class="subtitle">Parle, et laisse l'assistant te répondre à voix haute — en temps réel.</div>
+
+  <div class="orb-wrap" id="orbWrap">
+    <div class="orb-glow"></div>
+    <div class="orb-ring"></div>
+    <span class="pulse-ring"></span>
+    <span class="pulse-ring"></span>
+    <span class="pulse-ring"></span>
+    <button id="micBtn" onclick="toggleSession()">
+      <span id="micIcon">🎤</span>
+    </button>
+  </div>
+
+  <div class="status" id="status">Clique pour démarrer une session vocale.</div>
+  <div class="hint-small">L'assistant t'entend en continu pendant la session, comme un appel.</div>
+
+  <div class="console">
+    <div class="transcript" id="transcript">
+      <div class="empty-transcript" id="emptyTranscript">La conversation s'affichera ici.</div>
+    </div>
+  </div>
+
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script>
+  const { Room, RoomEvent, Track } = LivekitClient;
+
+  const orbWrap     = document.getElementById("orbWrap");
+  const micBtn      = document.getElementById("micBtn");
+  const micIcon     = document.getElementById("micIcon");
+  const statusEl    = document.getElementById("status");
+  const transcript  = document.getElementById("transcript");
+  const emptyTranscript = document.getElementById("emptyTranscript");
+
+  let room = null;
+  const lineElements = new Map(); // segment id -> DOM element
+
+  function setStatus(text, active = false) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle("active", active);
+  }
+
+  function addOrUpdateSegment(seg, participant) {
+    if (emptyTranscript.isConnected) emptyTranscript.remove();
+
+    const isUser = participant && participant.isLocal;
+    const speaker = isUser ? "Toi" : "Assistant";
+    const side = isUser ? "user" : "agent";
+
+    let el = lineElements.get(seg.id);
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "line " + side;
+      el.innerHTML =
+        '<div class="bubble"><span class="who">' + speaker + '</span><span class="txt"></span></div>';
+      transcript.appendChild(el);
+      lineElements.set(seg.id, el);
+    }
+
+    el.classList.toggle("interim", !seg.final);
+    el.querySelector(".txt").textContent = seg.text;
+    transcript.scrollTop = transcript.scrollHeight;
+  }
+
+  async function toggleSession() {
+    if (room && room.state === "connected") {
+      await endSession();
+    } else {
+      await startSession();
+    }
+  }
+
+  async function startSession() {
+    micBtn.disabled = true;
+    setStatus("Connexion à la session…", true);
+
+    try {
+      const res = await fetch("/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+
+      if (!res.ok) throw new Error("Échec de récupération du token");
+      const data = await res.json();
+
+      room = new Room();
+
+      room.on(RoomEvent.TrackSubscribed, (track) => {
+        if (track.kind === Track.Kind.Audio) {
+          const el = track.attach();
+          el.dataset.livekitAudio = "true";
+          document.body.appendChild(el);
+        }
+      });
+
+      room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
+        segments.forEach((seg) => addOrUpdateSegment(seg, participant));
+      });
+
+      room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+        if (!room.canPlaybackAudio) {
+          setStatus("Clique n'importe où pour activer le son.", true);
+          const resume = () => { room.startAudio(); document.removeEventListener("click", resume); };
+          document.addEventListener("click", resume);
+        }
+      });
+
+      room.on(RoomEvent.Disconnected, () => {
+        setStatus("Session terminée. Clique pour recommencer.");
+        orbWrap.classList.remove("listening");
+        micIcon.textContent = "🎤";
+        room = null;
+      });
+
+      await room.connect(data.url, data.token);
+      await room.localParticipant.setMicrophoneEnabled(true);
+
+      orbWrap.classList.add("listening");
+      micIcon.textContent = "⏹️";
+      setStatus("En conversation — parle librement.", true);
+    } catch (err) {
+      console.error(err);
+      setStatus("Erreur de connexion. Vérifie que le serveur et l'agent tournent.");
+    } finally {
+      micBtn.disabled = false;
+    }
+  }
+
+  async function endSession() {
+    if (room) {
+      await room.disconnect();
+      room = null;
+    }
+    orbWrap.classList.remove("listening");
+    micIcon.textContent = "🎤";
+  }
+</script>
+
+</body>
+</html>
