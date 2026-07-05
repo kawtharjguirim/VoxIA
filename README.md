@@ -1,4 +1,4 @@
-# Voice AI Search — LiveKit Agents
+# VoxAI Search — LiveKit Agents
 
 Architecture temps réel (WebRTC) : le navigateur rejoint une "room" LiveKit,
 publie ton micro, et un agent Python (`agent.py`) fait tourner le pipeline
